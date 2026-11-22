@@ -10,28 +10,36 @@ function useFetch(url) {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetch(url)
-            .then(resp => {
-                if (!resp.ok) {
-                    return resp.json()
-                        .catch(() => ({}))
-                        .then(body => {
-                            throw new Error(body.error || `Fetch failed: ${resp.status}`);
-                    });
+        const fetchData = async () => {
+
+            // Add authorization header to every useFetch request.
+            // Any route that uses the authorization header needs it.
+            // Any route that DOES NOT use the authorization header will be left unchanged.
+            const token = localStorage.getItem('accessToken');
+            try {
+                const res = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    }
+                });
+                if (!res.ok) {
+                    const body = await res.json().catch(() => ({}));
+                    throw new Error(body.error || `Fetch failed: ${res.status}`);
                 }
-                return resp.json();
-            })
-            .then(dat => {
+
+                const dat = await res.json();
                 setData(dat);
                 setIsPending(false);
                 setError(null);
-            })
-            .catch(e => {
+            } catch (e) {
                 console.log(e.message);
                 setError(e);
                 setIsPending(false);
-            })
-    }, [url])
+            }
+        }
+        fetchData();
+    }, [url]);
     return {data, isPending, error};
 }
 export default useFetch;

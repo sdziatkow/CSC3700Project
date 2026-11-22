@@ -46,8 +46,8 @@ function CourseList({courses, prereqNumMap, savedCompletions}) {
                 body: JSON.stringify(completed)
             });
             if (!res.ok) {
-                const body = await res.json().catch(() => ({}))
-                throw new Error(body.error || `Save failed: ${res.status}`)
+                const body = await res.json().catch(() => ({}));
+                throw new Error(body.error || `Save failed: ${res.status}`);
             }
         }
         catch (err) {
