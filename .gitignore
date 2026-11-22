@@ -13,3 +13,8 @@
 /server/node_modules
 /server/.env
 /server/package-lock.json
+
+# Auth-Server.
+/auth-server/node_modules
+/auth-server/.env
+/auth-server/package-lock.json
