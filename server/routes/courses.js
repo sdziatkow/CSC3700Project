@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../util/database');
+const authenticateToken = require('../util/authenticateToken');
 const {getCoursesWithPrereqs, replacePrerequisites} = require('../util/courseData');
 const {validateCourse} = require('../util/validateCourse');
 
@@ -33,7 +34,7 @@ router.get('/courses/:id', async (req, res) => {
 //POST-------------------------------------------------------------------------------------------------------------------
 
 // CREATE new course.
-router.post('/courses', async (req, res) => {
+router.post('/courses', authenticateToken, async (req, res) => {
     const {number, title, credits, description, prerequisites} = req.body;
     try {
         await validateCourse({number, title, credits, description, prerequisites}, pool);
@@ -67,7 +68,7 @@ router.post('/courses', async (req, res) => {
 //PUT--------------------------------------------------------------------------------------------------------------------
 
 // OVERWRITE course with given ":id".
-router.put('/courses/:id', async (req, res) => {
+router.put('/courses/:id', authenticateToken, async (req, res) => {
     const {number, title, credits, description, prerequisites} = req.body;
     try {
         await validateCourse({number, title, credits, description, prerequisites}, pool);
@@ -96,7 +97,7 @@ router.put('/courses/:id', async (req, res) => {
 //DELETE-----------------------------------------------------------------------------------------------------------------
 
 // REMOVE course with given ":id".
-router.delete('/courses/:id', async (req, res) => {
+router.delete('/courses/:id', authenticateToken, async (req, res) => {
     const id = parseInt(req.params.id);
     try {
         const course = await getCoursesWithPrereqs(pool, req.params.id);

@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require('express'); // Framework.
 const bodyParser = require('body-parser'); // Parses the body of incoming http requests.
 const cors = require('cors');
