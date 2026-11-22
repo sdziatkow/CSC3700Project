@@ -38,11 +38,16 @@ function CourseList({courses, prereqNumMap, savedCompletions}) {
         const completed = {
             completed: completedIDs
         };
+        const token = localStorage.getItem('accessToken');
         try {
+            setSaveError(null);
             setIsSaving(true);
             const res = await fetch(URL, {
                 method: "PUT",
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { Authorization: `Bearer ${token}` } : {})
+                },
                 body: JSON.stringify(completed)
             });
             if (!res.ok) {
