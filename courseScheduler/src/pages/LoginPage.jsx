@@ -26,11 +26,11 @@ function LoginPage() {
     }
 
     return (
-        <div className="container-lg border border-3 border-secondary-subtle rounded w-50 mx-auto p-3">
+        <div className="container-lg border border-3 border-primary rounded w-50 mx-auto p-3">
             {error && <div className='alert alert-danger'>{error}</div>}
             <form onSubmit={handleSubmit}>
-                <h2 className="border-bottom border-bottom-3 border-secondary-subtle pb-2">
-                    Login
+                <h2 className="border-bottom border-bottom-3 border-primary pb-2">
+                    Login - Existing Account
                 </h2>
                 <div className="form-group mb-3">
                     <label className="form-label">Username</label>
