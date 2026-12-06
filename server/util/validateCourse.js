@@ -13,9 +13,9 @@ async function validateCourse({number, title, credits, prerequisites}, pool) {
 function isValidNum(number) {
     number = String(number);
     let csc = number.substring(0, 3);
+    if (!csc || csc !== "CSC") throw new Error("Course number must begin with 'CSC'.");
     let num = parseInt(number.substring(3));
-    if (csc !== "CSC") throw new Error("Course number must begin with 'CSC'.");
-    if (!num) throw new Error("Course number must end with an integer.");
+    if (!num || isNaN(num)) throw new Error("Course number must end with an integer.");
     if (num > 9999) throw new Error("Course number must end with an integer less than ten-thousand.");
     return true;
 }

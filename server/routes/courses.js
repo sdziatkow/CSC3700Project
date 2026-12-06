@@ -50,12 +50,13 @@ router.post('/courses', authenticateToken, async (req, res) => {
             [number, title, credits, description || null]
         );
 
-        // Insert all prerequisites into the prerequisites table.
-        const prereqRows = prerequisites.map((id) => [result.insertId, id]);
-        await pool.query(
-            "INSERT INTO prerequisites (course_id, prereq_id) VALUES ?",
-            [prereqRows]
-        );
+        if (prerequisites.length) { // Insert all prerequisites into the prerequisites table.
+            const prereqRows = prerequisites.map((id) => [result.insertId, id]);
+            await pool.query(
+                "INSERT INTO prerequisites (course_id, prereq_id) VALUES ?",
+                [prereqRows]
+            );
+        }
 
         const course = await getCoursesWithPrereqs(pool, result.insertId);
         res.status(201).json(course);
@@ -77,6 +78,9 @@ router.put('/courses/:id', authenticateToken, async (req, res) => {
         return res.status(400).json({error: err.message});
     }
     const id = parseInt(req.params.id);
+    if (!id || isNaN(id)) {
+        return res.status(400).json({error: `Invalid ID. Given ID: ${req.params.id}`});
+    }
     try {
         const [result] = await pool.query(
           'UPDATE courses SET `number`=?, `title`=?, `credits`=?, `description`=? WHERE `id`=?',
