@@ -1,6 +1,5 @@
 require("dotenv").config();
 const express = require("express");
-const bodyParser = require("body-parser");
 const cors = require("cors");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
@@ -9,7 +8,6 @@ const pool = require("./util/database");
 const app = express();
 app.use(cors({origin: process.env.CLIENT_ORIGIN}));
 app.use(express.json());
-app.use(bodyParser.urlencoded({ extended: false }));
 
 // REGISTER - Create a new user.
 app.post('/register', async (req, res) => {
