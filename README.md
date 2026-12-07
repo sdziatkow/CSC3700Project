@@ -35,7 +35,7 @@ Purpose: Create a fully functional web-application using the React framework for
       * Use your database information for fields beginning with "DB_".
       * CLIENT_ORIGIN refers to the courseScheduler's URL
     * auth-server/.env - 
-      * All database information should match server/.env.
+      * All information should match server/.env except PORT.
     * ACCESS_TOKEN_SECRET - 
       * Use the same token secret value for both server/.env and auth-server/.env
       * Type the line below in the terminal to generate a token secret - 
