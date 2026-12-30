@@ -1,19 +1,227 @@
-@baseUrl = http://localhost:3000/api
+@apiUrl = http://localhost:3002/api
+@authUrl = http://localhost:3001
 
-### 1. GET all courses where each course has an array of its prerequisite IDs -- expect 200 and all course objects.
-GET {{baseUrl}}/courses
+# Test numbers are prefixed with a letter.
+# C - Course Routes Testing with apiURl
+# M - Completions Routes Testing with apiURL
+# A - Auth Routes Testing with apiUrl and authUrl
 
-### 2. GET one course by ID with an array of its prerequisite IDs -- expect 200 and a single course object.
-GET {{baseUrl}}/courses/1
+# RUN THESE TEST FIRST - Paste the required values after each test. Then run all at once.
+# A2 - Login as existing user and store token in variable: token.
+# C5 - Create a valid course object and store id in variable: id1.
+# A8 - Create a valid course object and store id in variable: id2.
+# NOTE - C5 and A8 will fail when running all - this is because their course already exists in the DB.
+#        After running all, their courses are deleted from the DB using the pasted IDs.
 
-### 3. GET a course object that does not exist -- expect 404 course not found.
-GET {{baseUrl}}/courses/notAnID
+# After running authorization test A2 - paste the recieved token here (no quotes).
+@token = paste_token_here
 
-### 4. GET a route that does not exist -- expect 404 Route not found.
-GET {{baseUrl}}/noRoute
+# After running C5, paste object id in id1. After running A8 paste object id in id2.
+@id1 = 9999
+@id2 = 9999
 
-### 5. POST a new course -- expect 201 with the new course including its ID and prerequisite IDs in an Array.
-POST {{baseUrl}}/courses
+# For authorization testing A1 - information used to register new user.
+# If A1 throws user exists error, change the info.
+@userName = make_user_here
+@password = make_password_here
+
+### C1. GET all courses where each course has an array of its prerequisite IDs -- expect 200 and all course objects.
+GET {{apiUrl}}/courses
+
+### C2. GET one course by ID with an array of its prerequisite IDs -- expect 200 and a single course object.
+GET {{apiUrl}}/courses/1
+
+### C3. GET a course object that does not exist -- expect 404 course not found.
+GET {{apiUrl}}/courses/notAnID
+
+### C4. GET a route that does not exist -- expect 404 Route not found.
+GET {{apiUrl}}/noRoute
+
+### C5. POST a new course -- expect 201 with the new course including its ID and prerequisite IDs in an Array.
+POST {{apiUrl}}/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "number": "CSC5000",
+  "title": "Final programming",
+  "credits": 4,
+  "description": "This is a valid course",
+  "prerequisites": [8, 9, 10]
+}
+
+### C6. POST -- create an invalid course -- expect 400 Course prerequisites must exist.
+POST {{apiUrl}}/courses
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+
+  "number": "CSC5000",
+  "title": "test course",
+  "credits": 4,
+  "description": "test",
+  "prerequisites": [1000]
+}
+
+### C7. POST -- create an invalid course -- expect 400 Course number must begin with 'CSC'.
+POST {{apiUrl}}/courses
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "number": "5000",
+  "title": "test course",
+  "credits": 4,
+  "description": "test",
+  "prerequisites": []
+}
+
+### C8. POST -- create an invalid course -- expect 400 Course number must end with an integer.
+POST {{apiUrl}}/courses
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "number": "CSC",
+  "title": "test course",
+  "credits": 4,
+  "description": "test",
+  "prerequisites": []
+}
+
+### C9. POST -- create an invalid course -- expect 400 Course number must end with an integer less than ten-thousand.
+POST {{apiUrl}}/courses
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "number": "CSC10324",
+  "title": "test course",
+  "credits": 4,
+  "description": "test",
+  "prerequisites": []
+}
+
+### C10. PUT -- update course with specified ID - expect 200.
+PUT {{apiUrl}}/courses/notAnID
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "number": "CSC5200",
+  "title": "test update",
+  "credits": 4,
+  "description": "test update",
+  "prerequisites": [9, 10]
+}
+
+### C11. PUT -- update course that does not exist -- expect 404 Course Not Found. Given ID: -100.
+PUT {{apiUrl}}/courses/-100
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "number": "CSC9999",
+  "title": "DNE",
+  "credits": 0,
+  "description": "This course does not exist",
+  "prerequisites": [9, 10]
+}
+
+### C12. DELETE -- remove course with specified ID -- expect 200 and deleted course object with prerequisites.
+DELETE {{apiUrl}}/courses/{{id1}}
+Authorization: Bearer {{token}}
+
+### C14. DELETE -- remove course with specified ID that does not exist -- expect 404
+DELETE {{apiUrl}}/courses/notAnID
+Authorization: Bearer {{token}}
+
+### M1. GET array of completed course IDs -- expect 200 and completions array.
+GET {{apiUrl}}/completions
+Authorization: Bearer {{token}}
+
+### M2. PUT -- update completions set -- expect 200 and new completions array.
+PUT {{apiUrl}}/completions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "completed": [1, 2]
+}
+
+### M2. PUT -- update completions set with non-existing prereq -- expect 400 Given completion information is invalid.
+PUT {{apiUrl}}/completions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "completed": [1000]
+}
+
+### M3. PUT -- update completions set with non-existing prereq -- expect 400 Given completion information is invalid.
+PUT {{apiUrl}}/completions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "completed": [1000]
+}
+
+### A1. POST -- Register a new user - expect 201.
+POST {{authUrl}}/register
+Content-Type: application/json
+
+{
+  "userName": "{{userName}}",
+  "password": "{{password}}"
+}
+
+### A2. POST -- Login as existing user - expect 200.
+POST {{authUrl}}/login
+Content-Type: application/json
+
+{
+  "userName": "student1",
+  "password": "password123"
+}
+
+### A3. GET -- Attempt to get completions without access token - Expect 401
+GET {{apiUrl}}/completions
+Content-Type: application/json
+
+{
+  "userID" : 0
+}
+
+### A4. GET -- Completions with valid access token - Expect 200
+GET {{apiUrl}}/completions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "userID" : 0
+}
+
+### A5. PUT -- Attempt to put completions without access token - Expect 401
+PUT {{apiUrl}}/completions
+Content-Type: application/json
+
+{
+  "completed" : [1, 2]
+}
+
+### A6. PUT -- Completions with valid access token - Expect 200
+PUT {{apiUrl}}/completions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "completed" : [1, 3]
+}
+
+### A7. POST -- Attempt to post course without access token - Expect 401
+POST {{apiUrl}}/courses
 Content-Type: application/json
 
 {
@@ -24,96 +232,24 @@ Content-Type: application/json
   "prerequisites": [8, 9, 10]
 }
 
-### 6. POST -- create an invalid course -- expect 400 Course prerequisites must exist.
-POST {{baseUrl}}/courses
+### A8. POST -- Course with valid access token - Expect 201.
+POST {{apiUrl}}/courses
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-  "number": "CSC5000",
-  "title": "test course",
+  "number": "CSC6000",
+  "title": "Big programming",
   "credits": 4,
-  "description": "test",
-  "prerequisites": [1000]
+  "description": "Final class",
+  "prerequisites": [8, 9, 10]
 }
 
-### 7. POST -- create an invalid course -- expect 400 Course number must begin with 'CSC'.
-POST {{baseUrl}}/courses
+### A9. DELETE -- Attempt to delete course without access token - Expect 401.
+DELETE {{apiUrl}}/courses/{{id2}}
 Content-Type: application/json
 
-{
-  "number": "CS5000",
-  "title": "test course",
-  "credits": 4,
-  "description": "test",
-  "prerequisites": []
-}
-
-### 8. POST -- create an invalid course -- expect 400 Course number must end with an integer.
-POST {{baseUrl}}/courses
+### A10. DELETE -- Course with valid access token - Expect 200.
+DELETE {{apiUrl}}/courses/{{id2}}
 Content-Type: application/json
-
-{
-  "number": "CSC",
-  "title": "test course",
-  "credits": 4,
-  "description": "test",
-  "prerequisites": []
-}
-
-### 9. POST -- create an invalid course -- expect 400 Course number must end with an integer less than ten-thousand.
-POST {{baseUrl}}/courses
-Content-Type: application/json
-
-{
-  "number": "CSC10324",
-  "title": "test course",
-  "credits": 4,
-  "description": "test",
-  "prerequisites": []
-}
-
-### 10. PUT -- update course with specified ID.
-PUT {{baseUrl}}/courses/26
-Content-Type: application/json
-
-{
-  "number": "CSC5200",
-  "title": "test course",
-  "credits": 4,
-  "description": "test test",
-  "prerequisites": [9, 10]
-}
-
-### 11. PUT -- update course that does not exist -- expect 404 Course Not Found. Given ID: 9999.
-PUT {{baseUrl}}/courses/9999
-Content-Type: application/json
-
-{
-  "number": "CSC9999",
-  "title": "DNE",
-  "credits": 0,
-  "description": "This course does not exist",
-  "prerequisites": [9, 10]
-}
-
-### 12. DELETE -- remove course with specified ID -- expect 200 and deleted course object with prerequisites.
-DELETE {{baseUrl}}/courses/26
-
-### 13. GET array of completed course IDs -- expect 200 and completions array.
-GET {{baseUrl}}/completions
-
-### 14. PUT -- update completions set -- expect 200 and new completions array.
-PUT {{baseUrl}}/completions
-Content-Type: application/json
-
-{
-  "completed": [1, 2]
-}
-
-### 15. PUT -- update completions set with non-existing prereq -- expect 400 Given completion information is invalid.
-PUT {{baseUrl}}/completions
-Content-Type: application/json
-
-{
-  "completed": [1000]
-}
+Authorization: Bearer {{token}}
